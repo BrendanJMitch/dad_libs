@@ -10,13 +10,15 @@
             android:key="export_database"
             android:summary="@string/export_database_description"
             android:title="@string/export_database"
-            app:singleLineTitle="false" />
+            app:singleLineTitle="false"
+            android:icon="@drawable/ic_export_db"/>
 
         <androidx.preference.Preference
             android:key="import_database"
             android:summary="@string/import_database_description"
             android:title="@string/import_database"
-            app:singleLineTitle="false"/>
+            app:singleLineTitle="false"
+            android:icon="@drawable/ic_import_db"/>
 
         <androidx.preference.Preference
             android:key="import_item"
