@@ -1,8 +1,6 @@
 package com.brendan.dadlibs.ui.home;
 
 import android.annotation.SuppressLint;
-import android.graphics.LinearGradient;
-import android.graphics.Shader;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.util.Pair;
@@ -17,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.brendan.dadlibs.R;
 import com.brendan.dadlibs.data.entity.Template;
+import com.brendan.dadlibs.ui.FadeOutText;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,19 +34,7 @@ public class TemplateAdapter extends RecyclerView.Adapter<TemplateAdapter.Templa
             title = itemView.findViewById(R.id.template_title);
             preview = itemView.findViewById(R.id.template_preview);
             menuButton = itemView.findViewById(R.id.template_menu);
-            preview.post(() -> {
-                LinearGradient shader = new LinearGradient(
-                        0, 0, 0, preview.getHeight(),
-                        new int[]{
-                                0xFF000000,   // fully opaque at top
-                                0x00000000    // fully transparent at bottom
-                        },
-                        null,
-                        Shader.TileMode.CLAMP
-                );
-                preview.getPaint().setShader(shader);
-                preview.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-            });
+            FadeOutText.apply(preview);
         }
     }
 

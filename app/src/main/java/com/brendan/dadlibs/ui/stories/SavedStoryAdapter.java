@@ -1,8 +1,6 @@
 package com.brendan.dadlibs.ui.stories;
 
 import android.annotation.SuppressLint;
-import android.graphics.LinearGradient;
-import android.graphics.Shader;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.brendan.dadlibs.R;
 import com.brendan.dadlibs.data.entity.SavedStory;
+import com.brendan.dadlibs.ui.FadeOutText;
 
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -37,19 +36,7 @@ public class SavedStoryAdapter extends RecyclerView.Adapter<SavedStoryAdapter.Sa
             date = itemView.findViewById(R.id.story_date);
             preview = itemView.findViewById(R.id.story_preview);
             menuButton = itemView.findViewById(R.id.story_menu);
-            preview.post(() -> {
-                LinearGradient shader = new LinearGradient(
-                        0, 0, 0, preview.getHeight(),
-                        new int[]{
-                                0xFF000000,   // fully opaque at top
-                                0x00000000    // fully transparent at bottom
-                        },
-                        null,
-                        Shader.TileMode.CLAMP
-                );
-                preview.getPaint().setShader(shader);
-                preview.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-            });
+            FadeOutText.apply(preview);
         }
     }
 
