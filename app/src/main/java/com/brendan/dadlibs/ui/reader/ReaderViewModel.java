@@ -5,6 +5,7 @@ import android.os.Handler;
 import android.os.Looper;
 
 import androidx.lifecycle.AndroidViewModel;
+import androidx.lifecycle.SavedStateHandle;
 
 import com.brendan.dadlibs.data.dao.SavedStoryDao;
 import com.brendan.dadlibs.data.dao.TemplateDao;
@@ -18,6 +19,11 @@ import com.brendan.dadlibs.engine.DadLibEngine;
 
 public class ReaderViewModel extends AndroidViewModel {
 
+    private static final String KEY_NAME = "story_name";
+    private static final String KEY_TEMPLATE_ID = "story_template_id";
+    private static final String KEY_TEXT = "story_text";
+
+    private final SavedStateHandle savedState;
     private final TemplateDao templateDao;
     private final WordListDao wordListDao;
     private final WordDao wordDao;
@@ -30,8 +36,9 @@ public class ReaderViewModel extends AndroidViewModel {
         void onLoaded(SavedStory story);
     }
 
-    public ReaderViewModel(Application application) {
+    public ReaderViewModel(Application application, SavedStateHandle savedState) {
         super(application);
+        this.savedState = savedState;
         AppDatabase db = AppDatabase.getDatabase(application);
         templateDao = db.templateDao();
         wordListDao = db.wordListDao();
@@ -42,6 +49,14 @@ public class ReaderViewModel extends AndroidViewModel {
     }
 
     public void updateTemplate(long templateId, TemplateLoadedCallback callback){
+        if (story == null && savedState.contains(KEY_TEXT)) {
+            // Restoring after the process was killed in the background.
+            story = new SavedStory(
+                    savedState.get(KEY_NAME),
+                    savedState.get(KEY_TEMPLATE_ID),
+                    savedState.get(KEY_TEXT),
+                    null, null);
+        }
         if (story != null) {
             callback.onLoaded(story);
             return;
@@ -54,9 +69,14 @@ public class ReaderViewModel extends AndroidViewModel {
                 isInitialized = true;
             }
             Template template = templateDao.getById(templateId);
-            story = engine.create(template);
-            new Handler(Looper.getMainLooper()).post(() ->
-                    callback.onLoaded(story));
+            SavedStory newStory = engine.create(template);
+            story = newStory;
+            new Handler(Looper.getMainLooper()).post(() -> {
+                savedState.set(KEY_NAME, newStory.name);
+                savedState.set(KEY_TEMPLATE_ID, newStory.templateId);
+                savedState.set(KEY_TEXT, newStory.text);
+                callback.onLoaded(newStory);
+            });
         });
     }
 
