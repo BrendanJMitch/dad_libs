@@ -1,10 +1,9 @@
 package com.brendan.dadlibs.repository;
 
-import androidx.room.Transaction;
-
 import com.brendan.dadlibs.data.dao.InflectionDao;
 import com.brendan.dadlibs.data.dao.WordDao;
 import com.brendan.dadlibs.data.dao.WordListDao;
+import com.brendan.dadlibs.data.db.AppDatabase;
 import com.brendan.dadlibs.data.entity.InflectedForm;
 import com.brendan.dadlibs.data.entity.Word;
 import com.brendan.dadlibs.data.entity.WordList;
@@ -16,57 +15,61 @@ import java.util.List;
 
 public class WordListRepository {
 
+    private final AppDatabase db;
     private final WordListDao wordListDao;
     private final WordDao wordDao;
     private final InflectionDao inflectionDao;
 
-    public WordListRepository(WordListDao dao, WordDao wordDao, InflectionDao inflectionDao) {
-        this.wordListDao = dao;
-        this.wordDao = wordDao;
-        this.inflectionDao = inflectionDao;
+    public WordListRepository(AppDatabase db) {
+        this.db = db;
+        this.wordListDao = db.wordListDao();
+        this.wordDao = db.wordDao();
+        this.inflectionDao = db.inflectionDao();
     }
 
-    @Transaction
     public long deepCopyWordList(WordList original, String name, String singularName) {
-        WordList newList = new WordList(name, singularName, false, original.partOfSpeech);
-        long newWordListId = wordListDao.insert(newList);
+        return db.runInTransaction(() -> {
+            WordList newList = new WordList(name, singularName, false, original.partOfSpeech);
+            long newWordListId = wordListDao.insert(newList);
 
-        List<WordWithInflectedForms> wordsWithInflections =
-                wordListDao.getWordListWithWords(original.id).words;
-        List<Word> newWords = new ArrayList<>();
-        for (WordWithInflectedForms w : wordsWithInflections) {
-            Word copy = w.word;
-            copy.id = null;
-            copy.wordListId = newWordListId;
-            newWords.add(copy);
-        }
-        List<Long> newWordIds = wordDao.insert(newWords);
-
-        List<InflectedForm> newInflections = new ArrayList<>();
-        for (int i = 0; i < wordsWithInflections.size(); i++) {
-            for (InflectedForm inflectedForm : wordsWithInflections.get(i).inflectedForms){
-                inflectedForm.wordId = newWordIds.get(i);
+            List<WordWithInflectedForms> wordsWithInflections =
+                    wordListDao.getWordListWithWords(original.id).words;
+            List<Word> newWords = new ArrayList<>();
+            for (WordWithInflectedForms w : wordsWithInflections) {
+                Word copy = w.word;
+                copy.id = null;
+                copy.wordListId = newWordListId;
+                newWords.add(copy);
             }
-            newInflections.addAll(wordsWithInflections.get(i).inflectedForms);
-        }
+            List<Long> newWordIds = wordDao.insert(newWords);
 
-        inflectionDao.insert(newInflections);
-        return newWordListId;
+            List<InflectedForm> newInflections = new ArrayList<>();
+            for (int i = 0; i < wordsWithInflections.size(); i++) {
+                for (InflectedForm inflectedForm : wordsWithInflections.get(i).inflectedForms){
+                    inflectedForm.wordId = newWordIds.get(i);
+                }
+                newInflections.addAll(wordsWithInflections.get(i).inflectedForms);
+            }
+
+            inflectionDao.insert(newInflections);
+            return newWordListId;
+        });
     }
 
-    @Transaction
     public void insertWordListWithWords(WordListWithWords list) {
-        long wordListId = wordListDao.insert(list.wordList);
+        db.runInTransaction(() -> {
+            long wordListId = wordListDao.insert(list.wordList);
 
-        for (WordWithInflectedForms wordGraph : list.words) {
+            for (WordWithInflectedForms wordGraph : list.words) {
 
-            wordGraph.word.wordListId = wordListId;
-            long wordId = wordDao.insert(wordGraph.word);
+                wordGraph.word.wordListId = wordListId;
+                long wordId = wordDao.insert(wordGraph.word);
 
-            for (InflectedForm form : wordGraph.inflectedForms) {
-                form.wordId = wordId;
+                for (InflectedForm form : wordGraph.inflectedForms) {
+                    form.wordId = wordId;
+                }
+                inflectionDao.insert(wordGraph.inflectedForms);
             }
-            inflectionDao.insert(wordGraph.inflectedForms);
-        }
+        });
     }
 }

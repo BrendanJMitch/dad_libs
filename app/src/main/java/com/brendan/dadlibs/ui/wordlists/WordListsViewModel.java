@@ -39,7 +39,7 @@ public class WordListsViewModel extends AndroidViewModel {
         wordListDao = AppDatabase.getDatabase(application).wordListDao();
         wordDao = AppDatabase.getDatabase(application).wordDao();
         inflectionDao = AppDatabase.getDatabase(application).inflectionDao();
-        wordListRepository = new WordListRepository(wordListDao, wordDao, inflectionDao);
+        wordListRepository = new WordListRepository(AppDatabase.getDatabase(application));
         wordsByListId = new HashMap<>();
     }
 

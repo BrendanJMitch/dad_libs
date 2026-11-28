@@ -48,7 +48,7 @@ public class ImportHelper {
                 if (payload.wordLists != null) {
                     for (WordListDto dto : payload.wordLists) {
                         WordListWithWords list = ShareMapping.getWordListWithWords(dto);
-                        new WordListRepository(db.wordListDao(), db.wordDao(), db.inflectionDao()).insertWordListWithWords(list);
+                        new WordListRepository(db).insertWordListWithWords(list);
                     }
                 }
 

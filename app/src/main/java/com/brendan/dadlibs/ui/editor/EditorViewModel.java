@@ -108,6 +108,12 @@ public class EditorViewModel extends AndroidViewModel {
 
     public void saveTemplate(){
         hasUnsavedChanges = false;
-        AppDatabase.executor.execute(() -> templateDao.insert(template));
+        AppDatabase.executor.execute(() -> {
+            if (template.id == null) {
+                template.id = templateDao.insert(template);
+            } else {
+                templateDao.update(template);
+            }
+        });
     }
 }

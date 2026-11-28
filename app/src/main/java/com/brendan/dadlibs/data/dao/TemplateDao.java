@@ -5,6 +5,7 @@ import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
+import androidx.room.Update;
 
 import com.brendan.dadlibs.data.entity.Template;
 
@@ -12,10 +13,12 @@ import java.util.List;
 
 @Dao
 public interface TemplateDao {
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert
     long insert(Template template);
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insert(List<Template> template);
+    @Update
+    void update(Template template);
     @Delete
     void delete(Template template);
 
