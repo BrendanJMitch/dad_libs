@@ -23,7 +23,7 @@ public class ReaderViewModel extends AndroidViewModel {
     private final WordDao wordDao;
     private final SavedStoryDao savedStoryDao;
     private final DadLibEngine engine;
-    private SavedStory story;
+    private volatile SavedStory story;
     private boolean isInitialized = false;
 
     public interface TemplateLoadedCallback {
@@ -42,6 +42,10 @@ public class ReaderViewModel extends AndroidViewModel {
     }
 
     public void updateTemplate(long templateId, TemplateLoadedCallback callback){
+        if (story != null) {
+            callback.onLoaded(story);
+            return;
+        }
         AppDatabase.executor.execute(() -> {
             if (!isInitialized) {
                 for (WordList list : wordListDao.getAll()){
