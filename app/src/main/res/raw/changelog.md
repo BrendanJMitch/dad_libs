@@ -5,7 +5,8 @@ Features:
  - Share word lists, templates, and saved stories
  - Import shared word lists, templates, and stories and add them to your library  
  - See app version, changelog, license, and source code
- - Report bugs
+ - Report bugs  
+
 Bugs fixed:
  - Words require two taps to open the edit dialog
 
