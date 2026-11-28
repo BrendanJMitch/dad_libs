@@ -61,6 +61,14 @@ public class ReaderViewModel extends AndroidViewModel {
             callback.onLoaded(story);
             return;
         }
+        generateStory(templateId, callback);
+    }
+
+    public void regenerateStory(long templateId, TemplateLoadedCallback callback){
+        generateStory(templateId, callback);
+    }
+
+    private void generateStory(long templateId, TemplateLoadedCallback callback){
         AppDatabase.executor.execute(() -> {
             if (!isInitialized) {
                 for (WordList list : wordListDao.getAll()){

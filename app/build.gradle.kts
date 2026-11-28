@@ -61,6 +61,7 @@ dependencies {
     implementation(libs.room.runtime.android)
     implementation(libs.process.phoenix)
     implementation(libs.androidx.preference)
+    implementation(libs.androidx.swiperefreshlayout)
     implementation(libs.markwon.core)
     implementation(libs.markwon.ext.tables)
     implementation(libs.markwon.ext.strikethrough)
