@@ -12,6 +12,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.core.content.FileProvider;
@@ -28,6 +29,7 @@ import com.brendan.dadlibs.share.ShareCacheHelper;
 import com.brendan.dadlibs.share.ShareJson;
 import com.brendan.dadlibs.share.ShareMapping;
 import com.brendan.dadlibs.share.SharePayload;
+import com.brendan.dadlibs.ui.SearchMenu;
 
 import java.io.File;
 import java.io.IOException;
@@ -35,9 +37,25 @@ import java.util.List;
 
 public class SavedStoriesFragment extends Fragment {
 
+    private static final String KEY_SEARCH_QUERY = "search_query";
+
     private SavedStoryAdapter storyAdapter;
     private SavedStoriesViewModel viewModel;
     private RecyclerView storyRecycler;
+    private String searchQuery = "";
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null)
+            searchQuery = savedInstanceState.getString(KEY_SEARCH_QUERY, "");
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(KEY_SEARCH_QUERY, searchQuery);
+    }
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -61,6 +79,19 @@ public class SavedStoriesFragment extends Fragment {
         viewModel.updateSavedStories(stories ->
                 storyAdapter.setSavedStories(stories));
         return fragment;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        TextView noMatches = view.findViewById(R.id.no_matches_text);
+        storyAdapter.setOnResultsChangedListener(() -> noMatches.setVisibility(
+                storyAdapter.hasNoMatches() ? View.VISIBLE : View.GONE));
+        storyAdapter.setQuery(searchQuery);
+        new SearchMenu(this, R.string.search_saved_stories, searchQuery, query -> {
+            searchQuery = query;
+            storyAdapter.setQuery(query);
+        });
     }
 
     private void showPopup(View v, SavedStory story){

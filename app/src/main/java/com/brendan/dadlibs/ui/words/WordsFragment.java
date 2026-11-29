@@ -4,8 +4,10 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -14,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.brendan.dadlibs.R;
 import com.brendan.dadlibs.data.entity.Word;
 import com.brendan.dadlibs.engine.Inflection;
+import com.brendan.dadlibs.ui.SearchMenu;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.List;
@@ -26,6 +29,10 @@ public class WordsFragment extends Fragment {
     private WordsViewModel viewModel;
     private RecyclerView wordRecycler;
     private FloatingActionButton newWordButton;
+    private SearchMenu searchMenu;
+    private String searchQuery = "";
+
+    private static final String KEY_SEARCH_QUERY = "search_query";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -34,6 +41,14 @@ public class WordsFragment extends Fragment {
         if (getArguments() != null) {
             wordListId = getArguments().getLong("word_list_id");
         }
+        if (savedInstanceState != null)
+            searchQuery = savedInstanceState.getString(KEY_SEARCH_QUERY, "");
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(KEY_SEARCH_QUERY, searchQuery);
     }
 
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -62,6 +77,19 @@ public class WordsFragment extends Fragment {
     }
 
     @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        TextView noMatches = view.findViewById(R.id.no_matches_text);
+        wordAdapter.setOnResultsChangedListener(() -> noMatches.setVisibility(
+                wordAdapter.hasNoMatches() ? View.VISIBLE : View.GONE));
+        wordAdapter.setQuery(searchQuery);
+        searchMenu = new SearchMenu(this, R.string.search_words, searchQuery, query -> {
+            searchQuery = query;
+            wordAdapter.setQuery(query);
+        });
+    }
+
+    @Override
     public void onDestroyView() {
         super.onDestroyView();
     }
@@ -72,6 +100,7 @@ public class WordsFragment extends Fragment {
 
     private void saveWord(String word, Map<Inflection, String> inflectedForms){
         Word newWord = new Word(word, wordListId);
+        searchMenu.clear();
         viewModel.saveWord(newWord, inflectedForms, (w) ->
             wordAdapter.addWord(newWord));
     }

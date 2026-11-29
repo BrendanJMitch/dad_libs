@@ -1,6 +1,5 @@
 package com.brendan.dadlibs.ui.wordlists;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -12,6 +11,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.core.content.FileProvider;
@@ -30,16 +30,36 @@ import com.brendan.dadlibs.share.ShareJson;
 import com.brendan.dadlibs.share.ShareMapping;
 import com.brendan.dadlibs.share.SharePayload;
 import com.brendan.dadlibs.share.WordListDto;
+import com.brendan.dadlibs.ui.SearchMenu;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class WordListsFragment extends Fragment {
 
+    private static final String KEY_SEARCH_QUERY = "search_query";
+
     private WordListAdapter wordListAdapter;
     private WordListsViewModel viewModel;
+    private SearchMenu searchMenu;
+    private String searchQuery = "";
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null)
+            searchQuery = savedInstanceState.getString(KEY_SEARCH_QUERY, "");
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(KEY_SEARCH_QUERY, searchQuery);
+    }
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -47,7 +67,7 @@ public class WordListsFragment extends Fragment {
         FloatingActionButton newWordListButton = fragment.findViewById(R.id.new_word_list_button);
         RecyclerView wordListRecycler = fragment.findViewById(R.id.word_list_recycler);
 
-        wordListAdapter = new WordListAdapter(new WordListAdapter.WordListClickListener() {
+        wordListAdapter = new WordListAdapter(list -> viewModel.getWords(list), new WordListAdapter.WordListClickListener() {
             @Override
             public void onCardClick(WordList wordList) {
                 openWordList(wordList);
@@ -64,6 +84,7 @@ public class WordListsFragment extends Fragment {
         newWordListButton.setOnClickListener(v -> {
             new WordListDialog(requireContext()).show((String name, String singularName, PartOfSpeech partofSpeech) -> {
                 WordList wordList = new WordList(name, singularName, false, partofSpeech.label);
+                searchMenu.clear();
                 viewModel.insertWordList(wordList, this::onWordListsLoaded);
             });
         });
@@ -73,12 +94,24 @@ public class WordListsFragment extends Fragment {
         return fragment;
     }
 
-    @SuppressLint("NotifyDataSetChanged")
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        TextView noMatches = view.findViewById(R.id.no_matches_text);
+        wordListAdapter.setOnResultsChangedListener(() -> noMatches.setVisibility(
+                wordListAdapter.hasNoMatches() ? View.VISIBLE : View.GONE));
+        wordListAdapter.setQuery(searchQuery);
+        searchMenu = new SearchMenu(this, R.string.search_word_lists, searchQuery, query -> {
+            searchQuery = query;
+            wordListAdapter.setQuery(query);
+        });
+    }
+
     private void onWordListsLoaded(List<WordList> wordLists) {
-        wordListAdapter.clear();
+        Map<Long, String> previews = new HashMap<>();
         for (WordList wordList : wordLists)
-            wordListAdapter.addWordList(wordList, viewModel.getPreview(wordList));
-        wordListAdapter.notifyDataSetChanged();
+            previews.put(wordList.id, viewModel.getPreview(wordList));
+        wordListAdapter.setWordLists(wordLists, previews);
     }
 
     @Override
@@ -125,12 +158,13 @@ public class WordListsFragment extends Fragment {
                     wordList.partOfSpeech = partofSpeech.label;
                     wordList.name = name;
                     wordList.singularName = singularName;
-                    wordListAdapter.notifyDataSetChanged();
+                    wordListAdapter.refresh();
                     viewModel.updateWordList(wordList);
                 });
     }
 
     private void copyWordList(WordList wordList){
+        searchMenu.clear();
         viewModel.copyWordList(
                 wordList,
                 String.format("%s (copy)", wordList.name),

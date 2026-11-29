@@ -1,6 +1,5 @@
 package com.brendan.dadlibs.ui.words;
 
-import android.annotation.SuppressLint;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,12 +11,11 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.brendan.dadlibs.R;
 import com.brendan.dadlibs.data.entity.Word;
+import com.brendan.dadlibs.ui.SearchableAdapter;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
-public class WordAdapter extends RecyclerView.Adapter<WordAdapter.WordViewHolder> {
+public class WordAdapter extends SearchableAdapter<Word, WordAdapter.WordViewHolder> {
 
     public static class WordViewHolder extends RecyclerView.ViewHolder {
 
@@ -33,12 +31,11 @@ public class WordAdapter extends RecyclerView.Adapter<WordAdapter.WordViewHolder
         void onClick(Word word);
     }
 
-    private List<Word> words;
     private final OnWordClickListener wordClickListener;
 
     public WordAdapter(OnWordClickListener wordClickListener) {
+        super(word -> word.id, word -> word.word, null);
         this.wordClickListener = wordClickListener;
-        this.words = new ArrayList<>();
     }
 
 
@@ -52,7 +49,7 @@ public class WordAdapter extends RecyclerView.Adapter<WordAdapter.WordViewHolder
 
     @Override
     public void onBindViewHolder(@NonNull WordViewHolder holder, int index) {
-        Word word = words.get(index);
+        Word word = getItem(index);
 
         holder.word.setText(word.word);
 
@@ -71,42 +68,19 @@ public class WordAdapter extends RecyclerView.Adapter<WordAdapter.WordViewHolder
         holder.itemView.setOnClickListener(v -> wordClickListener.onClick(word));
     }
 
-    @Override
-    public int getItemCount() {
-        if (words != null)
-            return words.size();
-        else
-            return 0;
-    }
-
-    @SuppressLint("NotifyDataSetChanged")
     public void setWords(List<Word> words){
-        this.words = new ArrayList<>(words);
-        notifyDataSetChanged();
+        setItems(words);
     }
 
     public void addWord(Word word){
-        this.words.add(word);
-        notifyItemInserted(words.size() - 1);
+        addItem(word);
     }
 
     public void updateWord(Word word) {
-        for (int i = 0; i < words.size(); i++) {
-            if (Objects.equals(words.get(i).id, word.id)) {
-                words.set(i, word);
-                notifyItemChanged(i);
-                break;
-            }
-        }
+        replaceItem(word);
     }
 
     public void deleteWord(Long wordId) {
-        for (int i = 0; i < words.size(); i++) {
-            if (Objects.equals(words.get(i).id, wordId)) {
-                words.remove(i);
-                notifyItemRemoved(i);
-                break;
-            }
-        }
+        removeItem(wordId);
     }
 }

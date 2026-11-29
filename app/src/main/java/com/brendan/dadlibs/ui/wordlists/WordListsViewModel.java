@@ -89,6 +89,11 @@ public class WordListsViewModel extends AndroidViewModel {
         wordsByListId.remove(wordList.id);
     }
 
+    public List<Word> getWords(WordList wordList){
+        List<Word> words = wordsByListId.get(wordList.id);
+        return words != null ? words : new ArrayList<>();
+    }
+
     public boolean isEmpty(WordList wordList){
         return Objects.requireNonNull(wordsByListId.get(wordList.id)).isEmpty();
     }

@@ -1,6 +1,5 @@
 package com.brendan.dadlibs.ui.stories;
 
-import android.annotation.SuppressLint;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,15 +12,14 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.brendan.dadlibs.R;
 import com.brendan.dadlibs.data.entity.SavedStory;
 import com.brendan.dadlibs.ui.FadeOutText;
+import com.brendan.dadlibs.ui.SearchableAdapter;
 
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
-public class SavedStoryAdapter extends RecyclerView.Adapter<SavedStoryAdapter.SavedStoryViewHolder> {
+public class SavedStoryAdapter extends SearchableAdapter<SavedStory, SavedStoryAdapter.SavedStoryViewHolder> {
 
     public static class SavedStoryViewHolder extends RecyclerView.ViewHolder {
 
@@ -45,14 +43,13 @@ public class SavedStoryAdapter extends RecyclerView.Adapter<SavedStoryAdapter.Sa
         void onMenuClick(View v, SavedStory savedStory);
     }
 
-    private List<SavedStory> savedStories;
     private final SavedStoryClickListener savedStoryClickListener;
     private final SavedStoriesViewModel viewModel;
 
     public SavedStoryAdapter(SavedStoriesViewModel viewModel, SavedStoryClickListener savedStoryClickListener) {
+        super(story -> story.id, story -> story.name, story -> story.text);
         this.viewModel = viewModel;
         this.savedStoryClickListener = savedStoryClickListener;
-        this.savedStories = new ArrayList<>();
     }
 
 
@@ -66,7 +63,7 @@ public class SavedStoryAdapter extends RecyclerView.Adapter<SavedStoryAdapter.Sa
 
     @Override
     public void onBindViewHolder(@NonNull SavedStoryViewHolder holder, int index) {
-        SavedStory savedStory = savedStories.get(index);
+        SavedStory savedStory = getItem(index);
 
         holder.title.setText(savedStory.name);
         holder.preview.setText(savedStory.text);
@@ -81,32 +78,15 @@ public class SavedStoryAdapter extends RecyclerView.Adapter<SavedStoryAdapter.Sa
         holder.menuButton.setOnClickListener(v -> savedStoryClickListener.onMenuClick(v, savedStory));
     }
 
-    @Override
-    public int getItemCount() {
-        if (savedStories != null)
-            return savedStories.size();
-        else
-            return 0;
-    }
-
-    @SuppressLint("NotifyDataSetChanged")
     public void setSavedStories(List<SavedStory> savedStorys){
-        this.savedStories = savedStorys;
-        notifyDataSetChanged();
+        setItems(savedStorys);
     }
 
     public void addSavedStorys(List<SavedStory> savedStorys){
-        this.savedStories.addAll(savedStorys);
-        notifyItemRangeInserted(this.savedStories.size() - savedStorys.size(), savedStorys.size());
+        addItems(savedStorys);
     }
 
     public void removeSavedStory(SavedStory savedStory){
-        for (int i = 0; i < savedStories.size(); i++) {
-            if (Objects.equals(savedStories.get(i).id, savedStory.id)) {
-                savedStories.remove(i);
-                notifyItemRemoved(i);
-                break;
-            }
-        }
+        removeItem(savedStory.id);
     }
 }

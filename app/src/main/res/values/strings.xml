@@ -65,5 +65,8 @@
     <string name="failed_import_text">Failed to import data</string>
     <string name="search">Search</string>
     <string name="search_templates">Search templates</string>
+    <string name="search_saved_stories">Search saved stories</string>
+    <string name="search_word_lists">Search word lists</string>
+    <string name="search_words">Search words</string>
     <string name="no_matches">No matches</string>
 </resources>

@@ -10,15 +10,17 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.brendan.dadlibs.R;
+import com.brendan.dadlibs.data.entity.Word;
 import com.brendan.dadlibs.data.entity.WordList;
+import com.brendan.dadlibs.ui.SearchableAdapter;
 
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.TreeMap;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
-public class WordListAdapter extends RecyclerView.Adapter<WordListAdapter.WordListViewHolder> {
+public class WordListAdapter extends SearchableAdapter<WordList, WordListAdapter.WordListViewHolder> {
 
     public static class WordListViewHolder extends RecyclerView.ViewHolder {
 
@@ -39,14 +41,20 @@ public class WordListAdapter extends RecyclerView.Adapter<WordListAdapter.WordLi
         void onMenuClick(View v, WordList wordList);
     }
 
-    private final List<WordList> wordLists;
     private final Map<Long, String> previews;
     private final WordListClickListener wordListClickListener;
 
-    public WordListAdapter(WordListClickListener wordListClickListener) {
+    public WordListAdapter(Function<WordList, List<Word>> wordsOf,
+                           WordListClickListener wordListClickListener) {
+        // Joined with newlines so a query can't match across the name and singular name, or
+        // across two words; the search field is single-line.
+        super(wordList -> wordList.id,
+                wordList -> wordList.name + "\n" + wordList.singularName,
+                wordList -> wordsOf.apply(wordList).stream()
+                        .map(word -> word.word)
+                        .collect(Collectors.joining("\n")));
         this.wordListClickListener = wordListClickListener;
-        this.wordLists = new ArrayList<>();
-        this.previews = new TreeMap<>();
+        this.previews = new HashMap<>();
     }
 
 
@@ -60,7 +68,7 @@ public class WordListAdapter extends RecyclerView.Adapter<WordListAdapter.WordLi
 
     @Override
     public void onBindViewHolder(@NonNull WordListViewHolder holder, int index) {
-        WordList wordList = wordLists.get(index);
+        WordList wordList = getItem(index);
 
         holder.title.setText(wordList.name);
         holder.preview.setText(previews.get(wordList.id));
@@ -69,29 +77,13 @@ public class WordListAdapter extends RecyclerView.Adapter<WordListAdapter.WordLi
         holder.menuButton.setOnClickListener(v -> wordListClickListener.onMenuClick(v, wordList));
     }
 
-    @Override
-    public int getItemCount() {
-        return wordLists.size();
-    }
-
-    public void addWordList(WordList wordList, String preview){
-        this.wordLists.add(wordList);
-        this.previews.put(wordList.id, preview);
-        notifyItemInserted(wordLists.size() - 1);
-    }
-
-    public void clear(){
-        this.wordLists.clear();
+    public void setWordLists(List<WordList> wordLists, Map<Long, String> previews){
         this.previews.clear();
+        this.previews.putAll(previews);
+        setItems(wordLists);
     }
 
     public void removeWordList(WordList wordList){
-        for (int i = 0; i < wordLists.size(); i++) {
-            if (Objects.equals(wordLists.get(i).id, wordList.id)) {
-                wordLists.remove(i);
-                notifyItemRemoved(i);
-                break;
-            }
-        }
+        removeItem(wordList.id);
     }
 }
