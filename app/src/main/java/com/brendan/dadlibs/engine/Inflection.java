@@ -16,7 +16,7 @@ public enum Inflection {
     PRESENT_PARTICIPLE("present_participle", "Present Participle", "V;V.PTCP;PRS"),
     PAST_PARTICIPLE("past_participle", "Past Participle", "V;V.PTCP;PST"),
 
-    ABSOLUTE("absolute", "Absolute", "ADJ;"),
+    ABSOLUTE("absolute", "Absolute", "ADJ"),
     COMPARATIVE("comparative", "Comparative", "ADJ;CMPR"),
     SUPERLATIVE("superlative", "Superlative", "ADJ;SPRL"),
 

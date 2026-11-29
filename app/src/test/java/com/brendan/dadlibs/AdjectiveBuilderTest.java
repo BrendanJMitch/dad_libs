@@ -48,7 +48,36 @@ public class AdjectiveBuilderTest {
                 {"small", Inflection.ABSOLUTE, "small"},
                 {"small", Inflection.COMPARATIVE, "smaller"},
                 {"small", Inflection.SUPERLATIVE, "smallest"},
-                {"Good and Bad and Ugly", Inflection.COMPARATIVE, "Better and Worse and Uglier"},
+                {"Good and Bad and Ugly", Inflection.COMPARATIVE, "Better and Bad and Ugly"},
+
+                {"powerful", Inflection.COMPARATIVE, "more powerful"},
+                {"powerful", Inflection.SUPERLATIVE, "most powerful"},
+                {"beautiful", Inflection.SUPERLATIVE, "most beautiful"},
+                {"modern", Inflection.COMPARATIVE, "more modern"},
+                {"bored", Inflection.COMPARATIVE, "more bored"},
+                {"boring", Inflection.SUPERLATIVE, "most boring"},
+                {"plague-ridden", Inflection.COMPARATIVE, "more plague-ridden"},
+                {"right", Inflection.SUPERLATIVE, "most right"},
+                {"unique", Inflection.COMPARATIVE, "more unique"},
+                {"unhappy", Inflection.COMPARATIVE, "unhappier"},
+                {"happy", Inflection.SUPERLATIVE, "happiest"},
+                {"lovely", Inflection.COMPARATIVE, "lovelier"},
+                {"simple", Inflection.COMPARATIVE, "simpler"},
+                {"narrow", Inflection.SUPERLATIVE, "narrowest"},
+                {"nice", Inflection.COMPARATIVE, "nicer"},
+
+                {"new", Inflection.COMPARATIVE, "newer"},
+                {"proud", Inflection.SUPERLATIVE, "proudest"},
+                {"keen", Inflection.COMPARATIVE, "keener"},
+                {"sad", Inflection.COMPARATIVE, "sadder"},
+                {"far", Inflection.COMPARATIVE, "farther"},
+                {"far", Inflection.SUPERLATIVE, "farthest"},
+
+                {"bright red", Inflection.COMPARATIVE, "brighter red"},
+                {"covered in cheese", Inflection.COMPARATIVE, "more covered in cheese"},
+                {"made of cheese", Inflection.SUPERLATIVE, "most made of cheese"},
+                {"ice cold", Inflection.COMPARATIVE, "more ice cold"},
+                {"big ", Inflection.COMPARATIVE, "bigger"},
         });
     }
 
@@ -62,6 +91,12 @@ public class AdjectiveBuilderTest {
         dao.addForms("bad", Inflection.COMPARATIVE.getUnimorphModifiers(), "worse");
         dao.addForms("bad", Inflection.SUPERLATIVE.getUnimorphModifiers(), "worst");
         dao.addForms("ugly", Inflection.ABSOLUTE.getUnimorphModifiers(), "ugly");
+        dao.addForms("happy", Inflection.ABSOLUTE.getUnimorphModifiers(), "happy");
+        dao.addForms("bright", Inflection.ABSOLUTE.getUnimorphModifiers(), "bright");
+        dao.addForms("covered", Inflection.ABSOLUTE.getUnimorphModifiers(), "covered");
+        dao.addForms("big", Inflection.ABSOLUTE.getUnimorphModifiers(), "big");
+        dao.addForms("big", Inflection.COMPARATIVE.getUnimorphModifiers(), "bigger");
+        dao.addForms("big", Inflection.SUPERLATIVE.getUnimorphModifiers(), "biggest");
         return dao;
     }
 
