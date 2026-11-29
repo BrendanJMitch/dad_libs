@@ -13,6 +13,18 @@
         android:clipToPadding="false"
         android:paddingBottom="130dp" />
 
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/no_matches_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="48dp"
+        android:text="@string/no_matches"
+        android:textAppearance="?attr/textAppearanceBody1"
+        android:textColor="?android:textColorSecondary"
+        android:visibility="gone" />
+
+
     <!-- FAB floats over top of content -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/new_template_button"

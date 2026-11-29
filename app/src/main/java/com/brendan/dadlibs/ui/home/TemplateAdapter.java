@@ -1,6 +1,5 @@
 package com.brendan.dadlibs.ui.home;
 
-import android.annotation.SuppressLint;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.util.Pair;
@@ -15,13 +14,13 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.brendan.dadlibs.R;
 import com.brendan.dadlibs.data.entity.Template;
+import com.brendan.dadlibs.engine.DadLibEngine;
 import com.brendan.dadlibs.ui.FadeOutText;
+import com.brendan.dadlibs.ui.SearchableAdapter;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
-public class TemplateAdapter extends RecyclerView.Adapter<TemplateAdapter.TemplateViewHolder> {
+public class TemplateAdapter extends SearchableAdapter<Template, TemplateAdapter.TemplateViewHolder> {
 
     public static class TemplateViewHolder extends RecyclerView.ViewHolder {
 
@@ -43,14 +42,13 @@ public class TemplateAdapter extends RecyclerView.Adapter<TemplateAdapter.Templa
         void onMenuClick(View v, Template template);
     }
 
-    private List<Template> templates;
     private final TemplateClickListener templateClickListener;
     private final HomeViewModel viewModel;
 
     public TemplateAdapter(HomeViewModel viewModel, TemplateClickListener templateClickListener) {
+        super(template -> template.id, template -> template.name, TemplateAdapter::textWithoutBlanks);
         this.viewModel = viewModel;
         this.templateClickListener = templateClickListener;
-        this.templates = new ArrayList<>();
     }
 
 
@@ -64,7 +62,7 @@ public class TemplateAdapter extends RecyclerView.Adapter<TemplateAdapter.Templa
 
     @Override
     public void onBindViewHolder(@NonNull TemplateViewHolder holder, int index) {
-        Template template = templates.get(index);
+        Template template = getItem(index);
 
         holder.title.setText(template.name);
         holder.preview.setText(getPreview(template.text, holder.preview.getCurrentTextColor()));
@@ -73,33 +71,16 @@ public class TemplateAdapter extends RecyclerView.Adapter<TemplateAdapter.Templa
         holder.menuButton.setOnClickListener(v -> templateClickListener.onMenuClick(v, template));
     }
 
-    @Override
-    public int getItemCount() {
-        if (templates != null)
-            return templates.size();
-        else
-            return 0;
-    }
-
-    @SuppressLint("NotifyDataSetChanged")
     public void setTemplates(List<Template> templates){
-        this.templates = templates;
-        notifyDataSetChanged();
+        setItems(templates);
     }
 
     public void addTemplates(List<Template> templates){
-        this.templates.addAll(templates);
-        notifyItemRangeInserted(this.templates.size() - templates.size(), templates.size());
+        addItems(templates);
     }
 
     public void removeTemplate(Template template){
-        for (int i = 0; i < templates.size(); i++) {
-            if (Objects.equals(templates.get(i).id, template.id)) {
-                templates.remove(i);
-                notifyItemRemoved(i);
-                break;
-            }
-        }
+        removeItem(template.id);
     }
 
     private CharSequence getPreview(String template, int color){
@@ -112,6 +93,16 @@ public class TemplateAdapter extends RecyclerView.Adapter<TemplateAdapter.Templa
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         return builder;
+    }
+
+    private static String textWithoutBlanks(Template template){
+        StringBuilder builder = new StringBuilder(template.text);
+        List<Pair<Integer, Integer>> blanks = DadLibEngine.getAllReplacementIndices(template.text);
+        for (int i = blanks.size() - 1; i >= 0; i--) {
+            Pair<Integer, Integer> blank = blanks.get(i);
+            builder.replace(blank.first, blank.first + blank.second, " ");
+        }
+        return builder.toString();
     }
 
 }

@@ -63,4 +63,7 @@
     <string name="import_prompt">Import %d item%s into your library?</string>
     <string name="invalid_data_text">Invalid data; did you choose the correct file?</string>
     <string name="failed_import_text">Failed to import data</string>
+    <string name="search">Search</string>
+    <string name="search_templates">Search templates</string>
+    <string name="no_matches">No matches</string>
 </resources>

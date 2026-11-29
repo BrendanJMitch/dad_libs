@@ -12,6 +12,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.core.content.FileProvider;
@@ -28,6 +29,7 @@ import com.brendan.dadlibs.share.ShareJson;
 import com.brendan.dadlibs.share.ShareMapping;
 import com.brendan.dadlibs.share.SharePayload;
 import com.brendan.dadlibs.share.TemplateDto;
+import com.brendan.dadlibs.ui.SearchMenu;
 
 import java.io.File;
 import java.io.IOException;
@@ -35,15 +37,33 @@ import java.util.List;
 
 public class HomeFragment extends Fragment {
 
+    private static final String KEY_SEARCH_QUERY = "search_query";
+
     private TemplateAdapter templateAdapter;
     private HomeViewModel viewModel;
     private RecyclerView templateRecycler;
+    private SearchMenu searchMenu;
+    private String searchQuery = "";
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null)
+            searchQuery = savedInstanceState.getString(KEY_SEARCH_QUERY, "");
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(KEY_SEARCH_QUERY, searchQuery);
+    }
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
         View fragment = inflater.inflate(R.layout.fragment_home, container, false);
         templateRecycler = fragment.findViewById(R.id.template_recycler);
         fragment.findViewById(R.id.new_template_button).setOnClickListener(v -> {
+            searchMenu.clear();
             Bundle args = new Bundle();
             args.putLong("template_id", -1);
             NavHostFragment.findNavController(this)
@@ -65,6 +85,19 @@ public class HomeFragment extends Fragment {
                 templateAdapter.setTemplates(templates));
 
         return fragment;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        TextView noMatches = view.findViewById(R.id.no_matches_text);
+        templateAdapter.setOnResultsChangedListener(() -> noMatches.setVisibility(
+                templateAdapter.hasNoMatches() ? View.VISIBLE : View.GONE));
+        templateAdapter.setQuery(searchQuery);
+        searchMenu = new SearchMenu(this, R.string.search_templates, searchQuery, query -> {
+            searchQuery = query;
+            templateAdapter.setQuery(query);
+        });
     }
 
     private void showPopup(View v, Template template){
@@ -110,6 +143,7 @@ public class HomeFragment extends Fragment {
 
     @SuppressLint("NotifyDataSetChanged")
     private void copyTemplate(Template template){
+        searchMenu.clear();
         viewModel.copyTemplate(
                 template,
                 String.format("%s (copy)", template.name),
