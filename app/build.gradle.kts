@@ -7,9 +7,32 @@ plugins {
 
 val buildYear = Year.now().value
 
+val dadlibsKeystore = file(
+    providers.gradleProperty("dadlibsKeystore").orNull
+        ?: "${System.getProperty("user.home")}/keys/dadlibs/dadlibs-legacy-debug.keystore"
+)
+if (!dadlibsKeystore.exists()) {
+    logger.warn(
+        "WARNING: DadLibs keystore not found at $dadlibsKeystore. Debug builds will use " +
+        "this machine's debug key and release builds will be unsigned; neither will " +
+        "install as an update over existing installs."
+    )
+}
+
 android {
     namespace = "com.brendan.dadlibs"
     compileSdk = 36
+
+    signingConfigs {
+        if (dadlibsKeystore.exists()) {
+            create("dadlibs") {
+                storeFile = dadlibsKeystore
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "com.brendan.dadlibs"
@@ -23,6 +46,10 @@ android {
     }
 
     buildTypes {
+        signingConfigs.findByName("dadlibs")?.let { dadlibs ->
+            getByName("debug").signingConfig = dadlibs
+            getByName("release").signingConfig = dadlibs
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
