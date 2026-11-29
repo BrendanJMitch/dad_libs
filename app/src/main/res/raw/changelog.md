@@ -1,4 +1,18 @@
 # Changelog
+# 1.2.1
+#### Nov 29 2026
+Features:
+ - Smarter comparative and superlative forms for adjectives (when an "-er/-est" suffix doesn't fit, a form with "more/most" is used instead)
+ - Search bars for templates, word lists, words, and saved stories
+ - Swipe down to regenerate stories
+ - Some parts of the app are more responsive
+
+Bugs fixed:
+ - Saved stories disappear when their template is edited
+ - Copying a word list can leave a partial copy behind if something goes wrong partway through
+ - Template and saved story previews sometimes render incorrectly
+ - Stories regenerate when the screen configuration changes, or when reopening the app from the background
+
 # 1.2.0
 #### Feb 14 2026
 Features:
